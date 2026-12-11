@@ -1,10 +1,10 @@
 ARG REPO_BUILD_TAG="unknown"
 
-FROM golang:1.25-alpine3.23 AS builder
+FROM golang:1.27.5-alpine3.25 AS builder
 ARG REPO_BUILD_TAG
 COPY . /build
 WORKDIR /build
-RUN apk add --no-cache --update build-base \
+RUN apk add --no-cache --update build-base git \
     && CGO_ENABLED=1 go build \
         -mod=vendor -trimpath \
         -ldflags "-s -w \
@@ -15,7 +15,7 @@ RUN apk add --no-cache --update build-base \
             -X github.com/prometheus/common/version.BuildUser=gpbackup_exporter" \
         -o gpbackup_exporter gpbackup_exporter.go
 
-FROM alpine:3.23
+FROM alpine:3.25
 ARG REPO_BUILD_TAG
 ENV TZ="Etc/UTC" \
     EXPORTER_TELEMETRY_PATH="/metrics" \
