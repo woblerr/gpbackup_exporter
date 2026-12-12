@@ -20,7 +20,9 @@ The exporter can run directly on the Greenplum master host with access to the hi
 ## Build, Test, and Lint
 
 Prefer existing Makefile targets over equivalent raw commands.
-The project and CI use Go 1.25 and vendored modules.
+The module requires Go 1.27 and uses vendored modules.
+CI and the exporter Docker image use Go 1.27.
+The packaging image uses Go 1.27.5.
 
 * Run unit tests with `make test`.
   The target runs `TZ="Etc/UTC" go test -mod=vendor -timeout=60s -count 1 ./...`.
@@ -66,14 +68,14 @@ Keep `e2e_tests/README.md`, e2e scripts and fixtures, and Makefile e2e cases syn
 * Metric tests use an isolated `prometheus.NewRegistry()` and reset package-level metrics where needed to prevent state from leaking between cases.
 * Add focused regression coverage for changed parsing, filters, labels, metric values, and error behavior.
 * Do not introduce `testify` or another test framework solely for convenience.
-* For dependency changes, update `go.mod` and `go.sum`, then regenerate committed dependency sources with `go mod vendor`.
+* After changing `go.mod`, run `go mod tidy` followed by `go mod vendor`.
 
 ## Keep Synchronized
 
 * When CLI flags change, update their Kingpin definitions, relevant unit tests, README flag documentation and examples, and, when exposed in Docker, `Dockerfile`, `docker_files/run_exporter.sh`, and relevant e2e coverage.
 * When Docker environment variables change, keep `Dockerfile`, `docker_files/run_exporter.sh`, README environment-variable documentation, and relevant e2e coverage aligned.
 * When metrics or filtering semantics change, update the definitions and tests under `gpbckpexporter/`, README metric tables and behavior notes, and e2e metric assertions when they cover the changed behavior.
-* Keep the Go version aligned across `go.mod`, `Dockerfile`, and `.github/workflows/build.yml`.
+* Keep the Go release series in `go.mod` aligned with the toolchain used by `Dockerfile`, `Dockerfile.artifacts`, and `.github/workflows/build.yml`.
 * Keep the GoReleaser version aligned between `Dockerfile.artifacts` and `.github/workflows/build.yml`.
 
 ## Runtime and Safety Rules
