@@ -21,7 +21,8 @@ The exporter can run directly on the Greenplum master host with access to the hi
 
 Prefer existing Makefile targets over equivalent raw commands.
 The module requires Go 1.27 and uses vendored modules.
-CI and Docker builds use Go 1.27.5.
+CI and the exporter Docker image use Go 1.27.
+The packaging image uses Go 1.27.5.
 
 * Run unit tests with `make test`.
   The target runs `TZ="Etc/UTC" go test -mod=vendor -timeout=60s -count 1 ./...`.
